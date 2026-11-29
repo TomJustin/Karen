@@ -102,8 +102,12 @@ ChatServer::ChatServer(
 {
 }
 
-void ChatServer::start()
+void ChatServer::start(std::uint16_t port)
 {
+    const std::string ipv4Origin =
+        "http://127.0.0.1:" + std::to_string(port);
+    const std::string localhostOrigin =
+        "http://localhost:" + std::to_string(port);
     /*
      * ==============================
      * 1. 静态文件
@@ -123,7 +127,7 @@ void ChatServer::start()
 
     drogon::app().registerHandler(
         "/api/config/status",
-        [this](
+        [this, ipv4Origin, localhostOrigin](
             const drogon::HttpRequestPtr&,
             std::function<void(
                 const drogon::HttpResponsePtr&
@@ -152,7 +156,7 @@ void ChatServer::start()
 
     drogon::app().registerHandler(
         "/api/config/api-key",
-        [this](
+        [this, ipv4Origin, localhostOrigin](
             const drogon::HttpRequestPtr& req,
             std::function<void(
                 const drogon::HttpResponsePtr&
@@ -164,8 +168,8 @@ void ChatServer::start()
             const std::string origin = req->getHeader("origin");
 
             if (!origin.empty() &&
-                origin != "http://127.0.0.1:8080" &&
-                origin != "http://localhost:8080")
+                origin != ipv4Origin &&
+                origin != localhostOrigin)
             {
                 Json::Value response;
                 response["success"] = false;
@@ -347,7 +351,7 @@ void ChatServer::start()
 
     drogon::app().registerHandler(
         "/api/profile",
-        [this](
+        [this, ipv4Origin, localhostOrigin](
             const drogon::HttpRequestPtr&,
             std::function<void(
                 const drogon::HttpResponsePtr&
@@ -384,7 +388,7 @@ void ChatServer::start()
 
     drogon::app().registerHandler(
         "/api/profile",
-        [this](
+        [this, ipv4Origin, localhostOrigin](
             const drogon::HttpRequestPtr& req,
             std::function<void(
                 const drogon::HttpResponsePtr&
@@ -395,8 +399,8 @@ void ChatServer::start()
             const std::string origin = req->getHeader("origin");
 
             if (!origin.empty() &&
-                origin != "http://127.0.0.1:8080" &&
-                origin != "http://localhost:8080")
+                origin != ipv4Origin &&
+                origin != localhostOrigin)
             {
                 Json::Value response;
                 response["success"] = false;
@@ -515,14 +519,14 @@ void ChatServer::start()
      */
     drogon::app().registerHandler(
         "/api/memory/reset",
-        [this](
+        [this, ipv4Origin, localhostOrigin](
             const drogon::HttpRequestPtr& req,
             std::function<void(const drogon::HttpResponsePtr&)>&& callback
         )
         {
             const std::string origin = req->getHeader("origin");
-            if (!origin.empty() && origin != "http://127.0.0.1:8080" &&
-                origin != "http://localhost:8080")
+            if (!origin.empty() && origin != ipv4Origin &&
+                origin != localhostOrigin)
             {
                 Json::Value response;
                 response["success"] = false;
@@ -578,7 +582,7 @@ void ChatServer::start()
     drogon::app().registerHandler(
         "/api/chat",
 
-        [this](
+        [this, ipv4Origin, localhostOrigin](
             const drogon::HttpRequestPtr& req,
             std::function<void(
                 const drogon::HttpResponsePtr&
@@ -887,7 +891,7 @@ void ChatServer::start()
         << std::endl;
 
     std::cout
-        << "http://127.0.0.1:8080/"
+        << "http://127.0.0.1:" << port << "/"
         << std::endl;
 
     std::cout
@@ -898,7 +902,7 @@ void ChatServer::start()
     drogon::app()
         .addListener(
             "127.0.0.1",
-            8080
+            port
         )
         .run();
 }
