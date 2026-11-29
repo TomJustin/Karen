@@ -232,7 +232,7 @@ void ChatServer::start(std::uint16_t port)
 
     drogon::app().registerHandler(
         "/api/config/status",
-        [this](
+        [this, port](
             const drogon::HttpRequestPtr&,
             std::function<void(
                 const drogon::HttpResponsePtr&
@@ -267,7 +267,7 @@ void ChatServer::start(std::uint16_t port)
 
     drogon::app().registerHandler(
         "/api/model",
-        [this](
+        [this, port](
             const drogon::HttpRequestPtr& req,
             std::function<void(
                 const drogon::HttpResponsePtr&
@@ -383,7 +383,7 @@ void ChatServer::start(std::uint16_t port)
 
     drogon::app().registerHandler(
         "/api/config/api-key",
-        [this](
+        [this, port](
             const drogon::HttpRequestPtr& req,
             std::function<void(
                 const drogon::HttpResponsePtr&
@@ -576,7 +576,7 @@ void ChatServer::start(std::uint16_t port)
 
     drogon::app().registerHandler(
         "/api/profile",
-        [this](
+        [this, port](
             const drogon::HttpRequestPtr&,
             std::function<void(
                 const drogon::HttpResponsePtr&
@@ -613,7 +613,7 @@ void ChatServer::start(std::uint16_t port)
 
     drogon::app().registerHandler(
         "/api/profile",
-        [this](
+        [this, port](
             const drogon::HttpRequestPtr& req,
             std::function<void(
                 const drogon::HttpResponsePtr&
@@ -742,7 +742,7 @@ void ChatServer::start(std::uint16_t port)
      */
     drogon::app().registerHandler(
         "/api/memory/reset",
-        [this](
+        [this, port](
             const drogon::HttpRequestPtr& req,
             std::function<void(const drogon::HttpResponsePtr&)>&& callback
         )
@@ -804,7 +804,7 @@ void ChatServer::start(std::uint16_t port)
     drogon::app().registerHandler(
         "/api/chat",
 
-        [this](
+        [this, port](
             const drogon::HttpRequestPtr& req,
             std::function<void(
                 const drogon::HttpResponsePtr&
