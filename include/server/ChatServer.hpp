@@ -8,6 +8,7 @@
 #include "storage/MemoryStorage.hpp"
 #include "memory/MemoryExtractor.hpp"
 
+#include <cstdint>
 #include <mutex>
 
 class ChatServer
@@ -24,7 +25,7 @@ public:
         MemoryExtractor& extractor
     );
 
-    void start();
+    void start(std::uint16_t port);
 
 private:
     Conversation& conversation;
