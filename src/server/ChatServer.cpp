@@ -232,7 +232,7 @@ void ChatServer::start(std::uint16_t port)
 
     drogon::app().registerHandler(
         "/api/config/status",
-        [this, port](
+        [this](
             const drogon::HttpRequestPtr&,
             std::function<void(
                 const drogon::HttpResponsePtr&
@@ -576,7 +576,7 @@ void ChatServer::start(std::uint16_t port)
 
     drogon::app().registerHandler(
         "/api/profile",
-        [this, port](
+        [this](
             const drogon::HttpRequestPtr&,
             std::function<void(
                 const drogon::HttpResponsePtr&
@@ -804,7 +804,7 @@ void ChatServer::start(std::uint16_t port)
     drogon::app().registerHandler(
         "/api/chat",
 
-        [this, port](
+        [this](
             const drogon::HttpRequestPtr& req,
             std::function<void(
                 const drogon::HttpResponsePtr&
