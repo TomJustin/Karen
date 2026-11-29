@@ -26,7 +26,7 @@
 #include "storage/ProfileStorage.hpp"
 #include "storage/MemoryStorage.hpp"
 
-#include "model/ModelFactory.hpp"
+#include "model/ModelManager.hpp"
 #include "model/ModelConfig.hpp"
 
 #include "memory/MemoryExtractor.hpp"
@@ -311,20 +311,20 @@ namespace
             memoryStorage.loadMemories();
 
         ModelConfig config;
-        // First-run API Key setup remains inside the existing frontend.
+        // DeepSeek requires a Key; Ollama can be used without one.
         config.loadApiKey();
+        config.loadModelSettings();
 
         const std::size_t contextMessageCount = 20;
-        std::unique_ptr<AIModel> model =
-            ModelFactory::createModel(config, contextMessageCount);
+        ModelManager model(config, contextMessageCount);
 
-        MemoryExtractor extractor(*model);
+        MemoryExtractor extractor(model);
 
         ChatServer server(
             conversation,
             profile,
             memoryStore,
-            *model,
+            model,
             config,
             conversationStorage,
             memoryStorage,

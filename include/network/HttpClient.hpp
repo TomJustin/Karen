@@ -22,6 +22,7 @@ public:
     std::string post(
         const std::string& url,
         const std::string& body,
-        const std::string& apiKey
+        const std::string& apiKey,
+        long timeoutMilliseconds = 60000L
     );
 };

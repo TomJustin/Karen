@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 #include "chat/Conversation.hpp"
 #include "user/Profile.hpp"
@@ -8,6 +9,8 @@
 
 class AIModel{
     public:
+
+    virtual ~AIModel() = default;
 
     virtual std::string chat(
     const Conversation& conversation,
