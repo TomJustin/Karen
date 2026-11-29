@@ -93,6 +93,7 @@ target_link_libraries(
     user32
     version
     winhttp
+    ws2_32
 
     # Windows DPAPI + Local AppData path lookup.
     crypt32
