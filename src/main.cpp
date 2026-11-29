@@ -1,6 +1,7 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 
+#include <winsock2.h>
 #include <windows.h>
 #include <winhttp.h>
 #include <shellapi.h>
@@ -33,7 +34,8 @@
 
 namespace
 {
-    constexpr INTERNET_PORT kKarenPort = 8080;
+    constexpr INTERNET_PORT kFirstKarenPort = 8080;
+    constexpr INTERNET_PORT kLastKarenPort = 8180;
     constexpr int kStartupAttempts = 80;
     constexpr auto kStartupRetryDelay = std::chrono::milliseconds(250);
 
@@ -132,7 +134,7 @@ namespace
 
     // Returns the HTTP status code when anything is listening on the local
     // Karen port, or zero when no HTTP response can be obtained.
-    DWORD probeKarenEndpoint(DWORD timeoutMilliseconds = 250)
+    DWORD probeKarenEndpoint(INTERNET_PORT port, DWORD timeoutMilliseconds = 250)
     {
         HINTERNET session = WinHttpOpen(
             L"Karen Desktop",
@@ -158,7 +160,7 @@ namespace
         HINTERNET connection = WinHttpConnect(
             session,
             L"127.0.0.1",
-            kKarenPort,
+            port,
             0
         );
 
@@ -216,6 +218,62 @@ namespace
         return statusCode;
     }
 
+    class WinsockSession
+    {
+    public:
+        WinsockSession()
+        {
+            WSADATA data{};
+            if (WSAStartup(MAKEWORD(2, 2), &data) != 0)
+            {
+                throw std::runtime_error("无法初始化 Windows 网络组件。");
+            }
+        }
+
+        ~WinsockSession()
+        {
+            WSACleanup();
+        }
+
+        WinsockSession(const WinsockSession&) = delete;
+        WinsockSession& operator=(const WinsockSession&) = delete;
+    };
+
+    INTERNET_PORT findAvailableKarenPort()
+    {
+        for (unsigned int candidate = kFirstKarenPort;
+             candidate <= kLastKarenPort;
+             ++candidate)
+        {
+            SOCKET probeSocket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+            if (probeSocket == INVALID_SOCKET)
+            {
+                throw std::runtime_error("无法创建端口检测套接字。");
+            }
+
+            sockaddr_in address{};
+            address.sin_family = AF_INET;
+            address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+            address.sin_port = htons(static_cast<u_short>(candidate));
+
+            const int bindResult = bind(
+                probeSocket,
+                reinterpret_cast<const sockaddr*>(&address),
+                sizeof(address)
+            );
+            closesocket(probeSocket);
+
+            if (bindResult == 0)
+            {
+                return static_cast<INTERNET_PORT>(candidate);
+            }
+        }
+
+        throw std::runtime_error(
+            "Karen 无法找到可用的本地端口（已检查 8080–8180）。"
+        );
+    }
+
     int runKaren()
     {
         // Resolve runtime resources beside Karen.exe irrespective of the
@@ -224,17 +282,16 @@ namespace
             KarenPaths::getExecutableDirectory()
         );
 
-        // Do not attach a second GUI to another process already using the
-        // fixed local API port.
-        if (probeKarenEndpoint() != 0)
+        WinsockSession winsock;
+
+        // Avoid opening a second desktop window for an already running Karen.
+        if (probeKarenEndpoint(kFirstKarenPort) == 200)
         {
-            showError(
-                "Karen 的本地端口 8080 已被占用。\n\n"
-                "请先关闭已经运行的 Karen，或确认没有其他程序占用该端口，"
-                "然后重新启动。"
-            );
+            showError("Karen 似乎已经在运行，请先关闭已有窗口后再启动。");
             return 1;
         }
+
+        const INTERNET_PORT kKarenPort = findAvailableKarenPort();
 
         Profile profile;
         ConversationStorage conversationStorage;
@@ -282,7 +339,7 @@ namespace
         {
             try
             {
-                server.start();
+                server.start(kKarenPort);
             }
             catch (const std::exception& error)
             {
@@ -307,7 +364,7 @@ namespace
                 break;
             }
 
-            if (probeKarenEndpoint() == 200)
+            if (probeKarenEndpoint(kKarenPort) == 200)
             {
                 backendReady = true;
                 break;
@@ -340,7 +397,7 @@ namespace
                 {
                     showError(
                         "Karen 后端未能在 20 秒内启动。\n\n"
-                        "请检查端口 8080 是否被占用，然后重试。"
+                        "请检查本机网络环境或安全软件设置，然后重试。"
                     );
                 }
             }
@@ -355,7 +412,7 @@ namespace
             webview::webview window(false, nullptr);
             window.set_title("Karen");
             window.set_size(1120, 760, WEBVIEW_HINT_NONE);
-            window.navigate("http://127.0.0.1:8080/");
+            window.navigate("http://127.0.0.1:" + std::to_string(kKarenPort) + "/");
             window.run();
         }
         catch (const webview::exception& error)
