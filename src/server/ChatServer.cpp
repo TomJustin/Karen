@@ -80,11 +80,11 @@ namespace
         );
     }
 
-    bool isKarenLocalOrigin(const std::string& origin)
+    bool isKarenLocalOrigin(const std::string& origin, std::uint16_t port)
     {
         return origin.empty() ||
-            origin == "http://127.0.0.1:8080" ||
-            origin == "http://localhost:8080";
+            origin == "http://127.0.0.1:" + std::to_string(port) ||
+            origin == "http://localhost:" + std::to_string(port);
     }
 
     json getActiveModelStatus(const ModelConfig& config)
@@ -211,7 +211,7 @@ ChatServer::ChatServer(
 {
 }
 
-void ChatServer::start()
+void ChatServer::start(std::uint16_t port)
 {
     /*
      * ==============================
@@ -274,7 +274,7 @@ void ChatServer::start()
             )>&& callback
         )
         {
-            if (!isKarenLocalOrigin(req->getHeader("origin")))
+            if (!isKarenLocalOrigin(req->getHeader("origin"), port))
             {
                 Json::Value response;
                 response["success"] = false;
@@ -394,9 +394,7 @@ void ChatServer::start()
             // pages before performing a state-changing operation.
             const std::string origin = req->getHeader("origin");
 
-            if (!origin.empty() &&
-                origin != "http://127.0.0.1:8080" &&
-                origin != "http://localhost:8080")
+            if (!isKarenLocalOrigin(origin, port))
             {
                 Json::Value response;
                 response["success"] = false;
@@ -625,9 +623,7 @@ void ChatServer::start()
             // Only accept state-changing requests from Karen's local UI.
             const std::string origin = req->getHeader("origin");
 
-            if (!origin.empty() &&
-                origin != "http://127.0.0.1:8080" &&
-                origin != "http://localhost:8080")
+            if (!isKarenLocalOrigin(origin, port))
             {
                 Json::Value response;
                 response["success"] = false;
@@ -752,8 +748,7 @@ void ChatServer::start()
         )
         {
             const std::string origin = req->getHeader("origin");
-            if (!origin.empty() && origin != "http://127.0.0.1:8080" &&
-                origin != "http://localhost:8080")
+            if (!isKarenLocalOrigin(origin, port))
             {
                 Json::Value response;
                 response["success"] = false;
