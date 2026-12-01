@@ -1,4 +1,13 @@
+
 {
     "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
-    "C_Cpp.default.compilerPath": "C:/msys64/mingw64/bin/g++.exe"
+    "C_Cpp.default.compilerPath": "C:/Tools/mingw64/bin/g++",
+
+    "cmake.generator": "Ninja",
+
+    "cmake.configureSettings": {
+        "CMAKE_TLS_CAINFO": "C:/Tools/mingw64/ssl/cacert.pem",
+        "CMAKE_TOOLCHAIN_FILE": "C:/Users/Amazon/vcpkg/scripts/buildsystems/vcpkg.cmake",
+        "VCPKG_TARGET_TRIPLET": "x64-mingw-dynamic"
+    }
 }
