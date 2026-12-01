@@ -4,19 +4,19 @@ std::string Values::toPromptText() const
 {
     std::string result;
 
-    result += "[Core Values - Highest Priority]\n";
+    result += "[核心价值观-最高优先级]\n";
     for (const auto& value : basicValues)
     {
         result += "- " + value + "\n";
     }
 
-    result += "\n[Worldview]\n";
+    result += "\n[世界观]\n";
     for (const auto& value : worldValues)
     {
         result += "- " + value + "\n";
     }
 
-    result += "\n[Outlook on Life]\n";
+    result += "\n[人生观]\n";
     for (const auto& value : lifelongValues)
     {
         result += "- " + value + "\n";
