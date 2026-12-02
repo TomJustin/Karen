@@ -66,6 +66,9 @@ add_executable(
     src/memory/MemoryExtractor.cpp
 
     src/server/ChatServer.cpp
+
+    src/personality/PersonalityProfile.cpp
+    src/personality/PersonalityPromptBuilder.cpp
 )
 
 target_include_directories(
