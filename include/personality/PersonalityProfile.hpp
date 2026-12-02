@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include <string>
+#include <nlohmann/json.hpp>
 
 struct PersonalityTrait
 {
@@ -25,4 +26,8 @@ class PersonalityProfile
     bool setTraitStrength(const std::string& id, int strength);
 
     bool addTrait(const PersonalityTrait& trait);
+
+    nlohmann::json toJson() const;
+
+    bool fromJson(const nlohmann::json& data);
 };

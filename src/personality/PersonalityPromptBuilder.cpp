@@ -14,6 +14,8 @@ std::string PersonalityPromptBuilder::build(
     // 3. 如果存在性格特征，就追加对应章节
     if (!traits.empty())
     {
+        result += "\n[以下数值表示对应性格特征的体现程度,"
+        "数值越高,该特征对行为和表达的影响越明显。]\n";
         result += "\n[性格特征]\n";
 
         for (const auto& trait : traits)
