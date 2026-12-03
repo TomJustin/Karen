@@ -7,6 +7,13 @@ std::string PersonalityPromptBuilder::buildValues(
     return values.toPromptText();
 }
 
+std::string PersonalityPromptBuilder::buildPrinciples(
+    const Principles& principles
+) const
+{
+    return principles.toPromptText();
+}
+
 std::string PersonalityPromptBuilder::buildPersonalityProfile(
     const PersonalityProfile& profile
 ) const
@@ -36,12 +43,14 @@ std::string PersonalityPromptBuilder::buildPersonalityProfile(
 
 std::string PersonalityPromptBuilder::build(
     const Values& values,
+    const Principles& principles,
     const PersonalityProfile& profile
 ) const
 {
     std::string result;
 
     result += buildValues(values);
+    result += buildPrinciples(principles);
     result += buildPersonalityProfile(profile);
 
     return result;
