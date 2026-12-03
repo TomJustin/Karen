@@ -1113,7 +1113,7 @@ void ChatServer::start(std::uint16_t port)
         << std::endl;
 
     std::cout
-        << "http://127.0.0.1:8080/"
+        << "http://127.0.0.1:" << port << "/"
         << std::endl;
 
     std::cout
@@ -1124,7 +1124,7 @@ void ChatServer::start(std::uint16_t port)
     drogon::app()
         .addListener(
             "127.0.0.1",
-            8080
+            port
         )
         .run();
 }
