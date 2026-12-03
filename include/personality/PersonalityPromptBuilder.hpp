@@ -1,14 +1,20 @@
 #pragma once
 
-#include "PersonalityProfile.hpp"
-#include "Values.hpp"
+#include "personality/PersonalityProfile.hpp"
+#include "personality/Values.hpp"
+
 #include <string>
 
 class PersonalityPromptBuilder
 {
-    private:
+private:
+    std::string buildValues(const Values& values) const;
 
-    public:
+    std::string buildPersonalityProfile(
+        const PersonalityProfile& profile
+    ) const;
+
+public:
     std::string build(
         const Values& values,
         const PersonalityProfile& profile

@@ -67,8 +67,11 @@ add_executable(
 
     src/server/ChatServer.cpp
 
+    src/personality/Values.cpp
     src/personality/PersonalityProfile.cpp
     src/personality/PersonalityPromptBuilder.cpp
+    src/personality/Principles.cpp
+    src/personality/SpeechStyle.cpp
 )
 
 target_include_directories(
